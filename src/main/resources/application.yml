@@ -1,0 +1,43 @@
+# ============================================
+# 智慧商品信息管理系统 - 主配置文件
+# 通过 spring.profiles.active 切换环境
+#   dev → H2 内存数据库（零配置，直接启动）
+#   prd → 学院服务器 MySQL 数据库
+# ============================================
+spring:
+  profiles:
+    active: prd
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+    servlet:
+      content-type: text/html
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.dessert.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# PageHelper 分页插件配置
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+
+# 日志级别
+logging:
+  level:
+    com.dessert: debug

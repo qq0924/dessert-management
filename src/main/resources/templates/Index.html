@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧁 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app-wrapper">
+    <!-- ===== 顶部导航栏 — 奶油毛玻璃 ===== -->
+    <header class="header">
+        <div class="logo">
+            <span class="icon">🧁</span>
+            <span>智慧商品信息管理系统</span>
+        </div>
+        <div class="user-info" sec:authorize="isAuthenticated()">
+            <span>🌸</span>
+            <span sec:authentication="principal.username"></span>
+            <span style="opacity:0.5;">|</span>
+            <a href="/cart/list" target="contentFrame">🛒 购物车</a>
+            <a href="/logout">🚪 退出</a>
+        </div>
+        <div class="user-info" sec:authorize="!isAuthenticated()">
+            <a href="/login">✨ 登录</a>
+        </div>
+    </header>
+
+    <!-- ===== 主体区域 ===== -->
+    <div class="main-area">
+        <!-- 左侧边栏导航 — 毛玻璃 -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="/welcome" target="contentFrame" class="menu-item">🏠 首页</a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()">
+                        <a href="/dessert/list" target="contentFrame" class="menu-item">🍰 商品管理</a>
+                    </li>
+                    <li sec:authorize="hasAuthority('ROLE_admin')">
+                        <a href="/category/list" target="contentFrame" class="menu-item">📂 分类管理</a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()">
+                        <a href="/cart/list" target="contentFrame" class="menu-item">🛒 我的购物车</a>
+                    </li>
+                    <li sec:authorize="hasAuthority('ROLE_admin')">
+                        <a href="/admin/dashboard" target="contentFrame" class="menu-item">📊 管理控制台</a>
+                    </li>
+                    <li sec:authorize="hasAuthority('ROLE_admin')">
+                        <a href="/admin/order/list" target="contentFrame" class="menu-item">📦 订单管理</a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 右侧内容区（iframe） -->
+        <div class="content-area">
+            <iframe name="contentFrame" src="/welcome"
+                    frameborder="0" scrolling="auto"
+                    style="width:100%;height:100%;border:none;"></iframe>
+        </div>
+    </div>
+
+    <!-- ===== 底部 ===== -->
+    <footer class="footer">
+        <span>🧁 智慧商品信息管理系统 © 2026 | 桂林航天工业学院 | Made with 💖</span>
+    </footer>
+</div>
+</body>
+</html>

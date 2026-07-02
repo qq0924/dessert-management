@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 欢迎 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="welcome-page">
+    <div class="welcome-hero">
+        <h1>🧁 欢迎使用智慧商品信息管理系统</h1>
+        <p class="welcome-subtitle">基于 Spring Boot + MyBatis + Spring Security + Redis 构建的企业级 Web 应用</p>
+    </div>
+
+    <div style="text-align:center;margin-bottom:24px;">
+        <span style="background:rgba(255,182,193,0.12);color:var(--peach-dark);padding:8px 20px;border-radius:var(--radius-full);font-size:14px;font-weight:600;font-family:var(--font-title);border:1px solid rgba(255,182,193,0.25);backdrop-filter:blur(8px);">
+            👤 当前用户：<strong sec:authentication="principal.username"></strong>
+            <span sec:authorize="hasAuthority('ROLE_admin')" style="color:var(--lavender-dark);">（管理员 ✨）</span>
+            <span sec:authorize="!hasAuthority('ROLE_admin')" style="color:var(--peach-dark);">（普通用户 🌸）</span>
+        </span>
+    </div>
+
+    <div class="feature-cards">
+        <!-- 商品管理 -->
+        <a href="/dessert/list" target="contentFrame" class="feature-card" style="text-decoration:none;color:inherit;">
+            <div class="feature-icon">🍰</div>
+            <h3>商品管理</h3>
+            <p>浏览、搜索、管理商品信息，支持多条件组合查询与分页</p>
+        </a>
+
+        <!-- 分类管理 -->
+        <a href="/category/list" target="contentFrame" class="feature-card" style="text-decoration:none;color:inherit;">
+            <div class="feature-icon">📂</div>
+            <h3>分类管理</h3>
+            <p>商品分类的增删改查（仅管理员可操作）</p>
+        </a>
+
+        <!-- 购物车 -->
+        <a href="/cart/list" target="contentFrame" class="feature-card" style="text-decoration:none;color:inherit;">
+            <div class="feature-icon">🛒</div>
+            <h3>购物车</h3>
+            <p>管理您的购物清单，一键下单超方便 ~</p>
+        </a>
+
+        <!-- 智能搜索 -->
+        <a href="/dessert/list" target="contentFrame" class="feature-card" style="text-decoration:none;color:inherit;">
+            <div class="feature-icon">🔍</div>
+            <h3>智能搜索</h3>
+            <p>按名称模糊搜索、按分类筛选，快速定位目标商品</p>
+        </a>
+
+        <!-- 缓存优化 -->
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>缓存优化</h3>
+            <p>@Cacheable 声明式缓存 + RedisTemplate 分布式缓存双重加速</p>
+        </div>
+
+        <!-- 安全认证 -->
+        <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h3>安全认证</h3>
+            <p>Spring Security 认证授权，角色权限控制，动态菜单显示</p>
+        </div>
+
+        <!-- 403演示入口 -->
+        <a sec:authorize="!hasAuthority('ROLE_admin')" href="/category/list" target="contentFrame"
+           class="feature-card" style="text-decoration:none;color:inherit;border:2px dashed var(--peach);">
+            <div class="feature-icon">🔒</div>
+            <h3>管理后台</h3>
+            <p style="color:var(--peach-dark);font-weight:600;">需要管理员权限 — 点击测试安全拦截</p>
+        </a>
+    </div>
+
+    <div class="tech-stack">
+        <h3>🛠️ 技术栈</h3>
+        <div class="tech-tags">
+            <span>Spring Boot 2.7</span>
+            <span>MyBatis</span>
+            <span>Thymeleaf</span>
+            <span>Spring Security</span>
+            <span>Redis</span>
+            <span>PageHelper</span>
+            <span>MySQL</span>
+            <span>H2</span>
+            <span>Lombok</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 管理控制台 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-container">
+    <div class="page-header">
+        <h2>📊 管理控制台</h2>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🍰</div>
+            <div class="stat-body">
+                <div class="stat-value" th:text="${totalProducts}">0</div>
+                <div class="stat-label">总商品数</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-body">
+                <div class="stat-value" th:text="${totalOrders}">0</div>
+                <div class="stat-label">总订单数</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-body">
+                <div class="stat-value" th:text="${totalUsers}">0</div>
+                <div class="stat-label">总用户数</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 柱状图：近7天订单趋势 -->
+    <div class="chart-card">
+        <h3 class="chart-title">📈 近7天订单量趋势</h3>
+        <div id="orderChart" style="width:100%;height:300px;"></div>
+    </div>
+</div>
+
+<!-- ECharts 从 body 尾部加载，不阻塞渲染 -->
+<script th:if="${trendValues != null and !trendValues.isEmpty()}">
+(function() {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js';
+    s.onload = function() {
+        var chart = echarts.init(document.getElementById('orderChart'));
+        chart.setOption({
+            tooltip: { trigger: 'axis' },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: /*[[${trendDays}]]*/ [],
+                axisLine: { lineStyle: { color: '#C3B1E1' } },
+                axisLabel: { color: '#8B7E90', fontWeight: 600 }
+            },
+            yAxis: {
+                type: 'value',
+                minInterval: 1,
+                axisLine: { show: false },
+                splitLine: { lineStyle: { color: 'rgba(195,177,225,0.15)' } }
+            },
+            series: [{
+                name: '订单量',
+                type: 'bar',
+                data: /*[[${trendValues}]]*/ [],
+                itemStyle: {
+                    borderRadius: [8, 8, 0, 0],
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#FFB6C1' },
+                        { offset: 1, color: '#C3B1E1' }
+                    ])
+                },
+                barWidth: '50%'
+            }]
+        });
+        window.addEventListener('resize', function() { chart.resize(); });
+    };
+    document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

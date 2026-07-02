@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dessert.mapper.OrderMapper">
+
+    <resultMap id="orderResultMap" type="com.dessert.entity.Order">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="username" column="username"/>
+    </resultMap>
+
+    <!-- 查询全部订单 -->
+    <select id="selectAll" resultMap="orderResultMap">
+        SELECT o.*, u.username
+        FROM t_order o
+        LEFT JOIN t_user u ON o.user_id = u.id
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 查询用户订单 -->
+    <select id="selectByUserId" resultMap="orderResultMap">
+        SELECT o.*, u.username
+        FROM t_order o
+        LEFT JOIN t_user u ON o.user_id = u.id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectByOrderNo" resultMap="orderResultMap">
+        SELECT * FROM t_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectById" resultMap="orderResultMap">
+        SELECT o.*, u.username
+        FROM t_order o
+        LEFT JOIN t_user u ON o.user_id = u.id
+        WHERE o.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.dessert.entity.Order"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_order (order_no, user_id, total_price, status, create_time)
+        VALUES (#{orderNo}, #{userId}, #{totalPrice}, #{status}, NOW())
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE t_order SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dessert.mapper.CategoryMapper">
+
+    <resultMap id="categoryResultMap" type="com.dessert.entity.Category">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="descp" column="descp"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="categoryResultMap">
+        SELECT * FROM category ORDER BY id ASC
+    </select>
+
+    <select id="selectById" resultMap="categoryResultMap">
+        SELECT * FROM category WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.dessert.entity.Category" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO category (name, descp)
+        VALUES (#{name}, #{description})
+    </insert>
+
+    <update id="update" parameterType="com.dessert.entity.Category">
+        UPDATE category SET
+            name = #{name},
+            descp = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM category WHERE id = #{id}
+    </delete>
+
+</mapper>

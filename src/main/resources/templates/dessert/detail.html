@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'🍰 ' + ${product.name} + ' - 智慧商品信息管理系统'">商品详情</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-container" th:if="${product != null}">
+    <!-- 返回按钮 -->
+    <div style="margin-bottom:16px;">
+        <a href="/dessert/list" class="btn btn-outline">↩ 返回商品列表</a>
+    </div>
+
+    <!-- 商品详情大卡 -->
+    <div class="detail-card">
+        <!-- 左侧：商品大图 -->
+        <div class="detail-image">
+            <!-- 有图片URL时显示真实图片 -->
+            <div class="detail-img-placeholder" th:if="${product.photoUrl != null and !product.photoUrl.isEmpty()}">
+                <img th:src="${product.photoUrl}" th:alt="${product.name}"
+                     class="detail-img-real"
+                     onerror="this.style.display='none';this.parentElement.querySelector('.detail-img-fallback').style.display='flex';">
+                <span class="detail-img-fallback" style="display:none;font-size:80px;">🍰</span>
+            </div>
+            <!-- 无图片URL时显示占位 -->
+            <div class="detail-img-placeholder" th:unless="${product.photoUrl != null and !product.photoUrl.isEmpty()}">
+                <span style="font-size:80px;">🍰</span>
+            </div>
+        </div>
+
+        <!-- 右侧：商品信息 -->
+        <div class="detail-info">
+            <h1 class="detail-title" th:text="${product.name}"></h1>
+            <div class="detail-meta">
+                <span class="status-badge status-completed"
+                      th:text="${product.categoryName}"></span>
+                <span class="detail-status" style="margin-left:10px;font-size:13px;color:var(--text-muted);">
+                    <span th:if="${product.onSale}">✅ 在售</span>
+                    <span th:unless="${product.onSale}" style="color:#E57373;">📴 已下架</span>
+                </span>
+            </div>
+
+            <div class="detail-price">
+                <span class="price-symbol">¥</span>
+                <span class="price-value" th:text="${#numbers.formatDecimal(product.price, 0, 2)}"></span>
+            </div>
+
+            <div class="detail-desc">
+                <h3>📝 商品描述</h3>
+                <p th:text="${product.descp}"></p>
+            </div>
+
+            <div class="detail-desc" th:if="${product.releaseDate != null}">
+                <h3>📅 发布日期</h3>
+                <p th:text="${product.releaseDate}"></p>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="detail-actions">
+                <div class="cart-item-quantity" style="margin-right:16px;">
+                    <button class="quantity-btn" onclick="changeQty(-1)">−</button>
+                    <span class="quantity-display" id="qtyDisplay">1</span>
+                    <button class="quantity-btn" onclick="changeQty(1)">+</button>
+                </div>
+                <button class="btn btn-primary" onclick="addToCart()" id="btnAddCart"
+                        style="font-size:16px;padding:12px 32px;">
+                    🛒 加入购物车
+                </button>
+            </div>
+
+            <div id="cartMsg" style="margin-top:14px;font-size:14px;font-weight:600;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 商品不存在 -->
+<div class="empty-state" th:unless="${product != null}">
+    <div class="empty-card">
+        <div class="empty-icon">🍰</div>
+        <p>商品不存在或已下架 ~</p>
+        <a href="/dessert/list" class="btn btn-primary">返回商品列表</a>
+    </div>
+</div>
+
+<script>
+    let quantity = 1;
+    const productId = [[${product?.id}]];
+    function changeQty(delta) {
+        quantity = Math.max(1, quantity + delta);
+        document.getElementById('qtyDisplay').textContent = quantity;
+    }
+    function addToCart() {
+        const btn = document.getElementById('btnAddCart');
+        const msg = document.getElementById('cartMsg');
+        btn.disabled = true;
+        btn.textContent = '⏳ 添加中...';
+
+        const formData = new FormData();
+        formData.append('productId', productId);
+        formData.append('quantity', quantity);
+
+        fetch('/cart/addAjax', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    msg.innerHTML = '<span style="color:var(--lavender-dark);">✨ ' + data.message + ' (购物车共' + data.cartCount + '件)</span>';
+                    btn.textContent = '✅ 已添加';
+                } else {
+                    msg.innerHTML = '<span style="color:#E57373;">' + data.message + '</span>';
+                    btn.textContent = '🛒 加入购物车';
+                }
+            })
+            .catch(() => {
+                msg.innerHTML = '<span style="color:#E57373;">网络错误，请重试~</span>';
+                btn.textContent = '🛒 加入购物车';
+            })
+            .finally(() => { btn.disabled = false; });
+    }
+</script>
+</body>
+</html>

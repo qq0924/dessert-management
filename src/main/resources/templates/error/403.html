@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>🚫 403 禁止访问 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-page" style="background:linear-gradient(135deg, rgba(195,177,225,0.3), rgba(255,182,193,0.2), var(--cream) 100%);">
+    <div class="auth-card" style="text-align:center;">
+        <div class="auth-header">
+            <div class="auth-icon" style="font-size:64px;">🚫</div>
+            <h2 style="/* gradient already applied */">403 — 禁止访问</h2>
+            <p class="auth-subtitle">您没有权限访问此页面 🌸</p>
+        </div>
+        <div style="margin:24px 0;padding:18px;background:rgba(255,182,193,0.1);border-radius:var(--radius-md);font-size:14px;color:var(--peach-dark);border:1px solid rgba(255,182,193,0.2);">
+            <p>您的当前角色权限不足以执行此操作。</p>
+            <p style="margin-top:8px;">如需访问，请联系管理员（admin）提升权限。</p>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="/index" class="btn btn-primary">🏠 返回首页</a>
+            <a href="/logout" class="btn btn-outline">🚪 退出登录</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

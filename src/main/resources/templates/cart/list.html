@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 我的购物车 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-container">
+    <div class="page-header">
+        <h2>🛒 我的购物车</h2>
+    </div>
+
+    <div style="text-align:center;margin-bottom:20px;">
+        <span class="user-tag">
+            👤 <strong sec:authentication="principal.username"></strong> 的购物车
+        </span>
+    </div>
+
+    <div class="auth-message info" th:if="${message}" style="margin-bottom:16px;">
+        <span th:text="${message}"></span>
+    </div>
+    <div class="auth-message error" th:if="${error}" style="margin-bottom:16px;">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- 有商品时 -->
+    <div th:if="${not #lists.isEmpty(cartItems)}">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:80px;">图片</th>
+                        <th>商品名称</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${cartItems}">
+                        <td>
+                            <!-- 有图片 -->
+                            <div class="cart-img-placeholder" th:if="${item.productPhotoUrl != null and !item.productPhotoUrl.isEmpty()}">
+                                <img th:src="${item.productPhotoUrl}" th:alt="${item.productName}"
+                                     class="cart-img-real"
+                                     onerror="this.style.display='none';this.parentElement.querySelector('.cart-img-fallback').style.display='flex';">
+                                <span class="cart-img-fallback" style="display:none;font-size:24px;">🍰</span>
+                            </div>
+                            <!-- 无图片 -->
+                            <div class="cart-img-placeholder" th:unless="${item.productPhotoUrl != null and !item.productPhotoUrl.isEmpty()}">🍰</div>
+                        </td>
+                        <td><strong th:text="${item.productName}"></strong></td>
+                        <td><span class="price">¥<span th:text="${#numbers.formatDecimal(item.productPrice, 0, 2)}"></span></span></td>
+                        <td>
+                            <div class="cart-item-quantity">
+                                <form th:action="@{/cart/update}" method="post" style="display:inline;">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="hidden" name="quantity" th:value="${item.quantity - 1}">
+                                    <button class="quantity-btn" th:disabled="${item.quantity <= 1}">−</button>
+                                </form>
+                                <span class="quantity-display" th:text="${item.quantity}"></span>
+                                <form th:action="@{/cart/update}" method="post" style="display:inline;">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="hidden" name="quantity" th:value="${item.quantity + 1}">
+                                    <button class="quantity-btn">+</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td><span class="price">¥<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}"></span></span></td>
+                        <td>
+                            <a th:href="@{/cart/remove/{id}(id=${item.id})}"
+                               class="btn btn-sm btn-delete"
+                               onclick="return confirm('移除该商品？')">🗑️</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 底部结算栏 -->
+        <div class="cart-summary">
+            <span style="font-weight:600;color:var(--text-secondary);">
+                📦 共 <strong th:text="${#lists.size(cartItems)}"></strong> 种商品
+            </span>
+            <span class="cart-total">
+                💰 合计：¥<span th:text="${#numbers.formatDecimal(
+                    #aggregates.sum(cartItems.![subtotal]), 0, 2)}"></span>
+            </span>
+            <div style="display:flex;gap:12px;">
+                <a th:href="@{/cart/clear}" class="btn btn-delete"
+                   onclick="return confirm('确定清空购物车？')">🗑️ 清空购物车</a>
+                <form th:action="@{/cart/checkout}" method="post" style="display:inline;">
+                    <button class="btn btn-primary" style="font-size:16px;padding:12px 28px;">
+                        ✨ 立即结算
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空购物车 -->
+    <div class="empty-state" th:if="${#lists.isEmpty(cartItems)}">
+        <div class="empty-card">
+            <div class="empty-icon">🛒</div>
+            <p>购物车空空如也 ~ 快去逛逛吧！🌸</p>
+            <a href="/dessert/list" target="contentFrame" class="btn btn-primary" style="margin-top:12px;">🍰 去逛逛</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

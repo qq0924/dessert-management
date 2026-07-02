@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📂 分类管理 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-container">
+    <div class="page-header">
+        <h2>📂 分类管理</h2>
+    </div>
+
+    <!-- 添加表单 -->
+    <div class="form-wrapper">
+        <h3 class="form-title">✨ 添加新分类</h3>
+        <form action="/category/add" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>📂 名称</label>
+                    <input type="text" name="name" class="form-control" placeholder="请输入分类名称" required>
+                </div>
+                <div class="form-group">
+                    <label>📝 描述</label>
+                    <input type="text" name="descp" class="form-control" placeholder="请输入分类描述">
+                </div>
+                <div class="form-group form-group-btn">
+                    <button type="submit" class="btn btn-primary">✨ 添加</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="auth-message info" th:if="${message}" style="margin-bottom:18px;">
+        <span th:text="${message}"></span>
+    </div>
+
+    <!-- 分类列表 -->
+    <div class="table-wrapper" th:if="${not #lists.isEmpty(categories)}">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>名称</th><th>描述</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="cat : ${categories}">
+                    <td th:text="${cat.id}"></td>
+                    <td><strong th:text="${cat.name}"></strong></td>
+                    <td th:text="${cat.descp}"></td>
+                    <td class="action-cell">
+                        <a href="javascript:void(0)" class="btn btn-sm btn-edit"
+                           th:data-id="${cat.id}" onclick="toggleEdit(this)">✏️ 编辑</a>
+                        <a th:href="@{/category/delete/{id}(id=${cat.id})}"
+                           class="btn btn-sm btn-delete"
+                           onclick="return confirm('确定删除？')">🗑️ 删除</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(categories)}">
+        <div class="empty-card">
+            <div class="empty-icon">📂</div>
+            <p>暂无分类数据 🌸</p>
+        </div>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal">
+            <h3 class="modal-title">✏️ 编辑分类</h3>
+            <form th:action="@{/category/edit/0}" method="post" id="editForm">
+                <input type="hidden" name="id" id="editId">
+                <div class="form-group">
+                    <label>📂 名称</label>
+                    <input type="text" name="name" id="editName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>📝 描述</label>
+                    <input type="text" name="descp" id="editDesc" class="form-control">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">💾 保存</button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEdit(el) {
+    var id = el.getAttribute('data-id');
+    var tr = el.closest('tr');
+    document.getElementById('editId').value = id;
+    document.getElementById('editName').value = tr.cells[1].innerText;
+    document.getElementById('editDesc').value = tr.cells[2].innerText;
+    document.getElementById('editForm').action = '/category/edit/' + id;
+    document.getElementById('editModal').classList.add('active');
+}
+function closeModal() { document.getElementById('editModal').classList.remove('active'); }
+</script>
+</body>
+</html>

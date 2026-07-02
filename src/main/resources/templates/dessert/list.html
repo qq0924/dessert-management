@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍰 商品管理 - 智慧商品信息管理系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="page-container">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h2>🍰 商品管理</h2>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <a sec:authorize="hasAuthority('ROLE_admin')" href="/dessert/add" class="btn btn-primary">✨ 添加商品</a>
+                <a sec:authorize="!hasAuthority('ROLE_admin')" href="/category/list"
+                   class="btn btn-warning" style="border:2px dashed var(--peach);">
+                   🔒 管理后台（需管理员）
+                </a>
+            </div>
+        </div>
+
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <form action="/dessert/list" method="get">
+                <div class="search-row">
+                    <input type="text" name="keyword" class="search-input"
+                           placeholder="🔍 搜索商品名称..." th:value="${keyword}">
+                    <select name="categoryId" class="search-select">
+                        <option value="">📂 全部分类</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}"
+                                th:text="${cat.name}" th:selected="${cat.id == categoryId}"></option>
+                    </select>
+                    <input type="number" name="minPrice" class="search-input"
+                           placeholder="最低价" th:value="${minPrice}" step="0.01" style="max-width:110px;">
+                    <span style="line-height:40px;color:var(--text-muted);">—</span>
+                    <input type="number" name="maxPrice" class="search-input"
+                           placeholder="最高价" th:value="${maxPrice}" step="0.01" style="max-width:110px;">
+                    <button type="submit" class="btn btn-blue">🔍 搜索</button>
+                    <a href="/dessert/list" class="btn btn-outline">🔄 重置</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 提示消息 -->
+        <div class="auth-message info" th:if="${message}" style="margin-bottom:18px;">
+            <span th:text="${message}"></span>
+        </div>
+
+        <!-- 无数据 -->
+        <div class="empty-state" th:if="${total == null || total == 0}">
+            <div class="empty-card">
+                <div class="empty-icon">🍰</div>
+                <p th:if="${keyword != null || categoryId != null}">未找到匹配的商品，换换搜索条件试试 ~</p>
+                <p th:if="${keyword == null && categoryId == null}">暂无商品数据 🌸</p>
+                <a sec:authorize="hasAuthority('ROLE_admin')" href="/dessert/add" class="btn btn-primary">✨ 添加第一个商品</a>
+            </div>
+        </div>
+
+        <!-- 商品表格 -->
+        <div class="table-wrapper" th:if="${total != null && total > 0}">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">图片</th>
+                        <th>ID</th>
+                        <th>名称</th>
+                        <th>分类</th>
+                        <th>价格</th>
+                        <th>发布日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${products}">
+                        <td style="text-align:center;">
+                            <img th:if="${p.photoUrl != null and !p.photoUrl.isEmpty()}"
+                                 th:src="${p.photoUrl}" th:alt="${p.name}"
+                                 class="list-thumb"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                            <span th:if="${p.photoUrl != null and !p.photoUrl.isEmpty()}"
+                                  style="display:none;font-size:20px;">🍰</span>
+                            <span th:unless="${p.photoUrl != null and !p.photoUrl.isEmpty()}"
+                                  style="font-size:20px;">🍰</span>
+                        </td>
+                        <td th:text="${p.id}"></td>
+                        <td><strong th:text="${p.name}"></strong></td>
+                        <td><span class="status-badge status-completed" th:text="${p.categoryName}"></span></td>
+                        <td><span class="price" th:text="'¥' + ${p.price}"></span></td>
+                        <td th:text="${p.releaseDate}"></td>
+                        <td class="action-cell">
+                            <a th:href="@{/dessert/detail/{id}(id=${p.id})}"
+                               class="btn btn-sm btn-blue">🔍 详情</a>
+                            <a sec:authorize="hasAuthority('ROLE_admin')"
+                               th:href="@{/dessert/edit/{id}(id=${p.id})}"
+                               class="btn btn-sm btn-edit">✏️ 编辑</a>
+                            <a sec:authorize="hasAuthority('ROLE_admin')"
+                               th:href="@{/dessert/toggle/{id}(id=${p.id})}"
+                               class="btn btn-sm" th:classappend="${p.onSale} ? 'btn-warning' : 'btn-success'"
+                               th:text="${p.onSale} ? '📴 下架' : '✨ 上架'"></a>
+                            <a sec:authorize="hasAuthority('ROLE_admin')"
+                               th:href="@{/dessert/delete/{id}(id=${p.id})}"
+                               class="btn btn-sm btn-delete"
+                               onclick="return confirm('确定要删除该商品吗？')">🗑️</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination" th:if="${totalPages != null && totalPages > 1}">
+            <a th:if="${page > 1}"
+               th:href="@{/dessert/list(page=1, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+               class="page-link">⏮ 首页</a>
+
+            <a th:if="${page > 1}"
+               th:href="@{/dessert/list(page=${page - 1}, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+               class="page-link">◀ 上一页</a>
+
+            <span th:each="i : ${#numbers.sequence(1, totalPages)}">
+                <a th:if="${i == page}"
+                   th:href="@{/dessert/list(page=${i}, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="page-link active" th:text="${i}"></a>
+                <a th:if="${i != page}"
+                   th:href="@{/dessert/list(page=${i}, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+                   class="page-link" th:text="${i}"></a>
+            </span>
+
+            <a th:if="${page < totalPages}"
+               th:href="@{/dessert/list(page=${totalPages}, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice})}"
+               class="page-link">尾页 ⏭</a>
+
+            <span class="page-info" th:text="'共 ' + ${total} + ' 条 / ' + ${totalPages} + ' 页'"></span>
+        </div>
+    </div>
+</body>
+</html>

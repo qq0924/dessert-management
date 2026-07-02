@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dessert.mapper.DessertMapper">
+
+    <resultMap id="productResultMap" type="com.dessert.entity.Product">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="photoUrl" column="photo_url"/>
+        <result property="price" column="price"/>
+        <result property="descp" column="descp"/>
+        <result property="releaseDate" column="release_date"/>
+        <result property="catId" column="cat_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="isOnSale" column="is_on_sale"/>
+    </resultMap>
+
+    <!-- 前台：仅上架商品 -->
+    <select id="selectPage" resultMap="productResultMap">
+        SELECT p.*, c.name AS category_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        WHERE p.is_on_sale = 1
+        <if test="keyword != null and keyword != ''">
+            AND p.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND p.cat_id = #{categoryId}
+        </if>
+        <if test="minPrice != null">
+            AND p.price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+            AND p.price &lt;= #{maxPrice}
+        </if>
+        ORDER BY p.release_date DESC
+    </select>
+
+    <!-- 管理后台：全部商品 -->
+    <select id="selectPageAdmin" resultMap="productResultMap">
+        SELECT p.*, c.name AS category_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND p.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND p.cat_id = #{categoryId}
+            </if>
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY p.release_date DESC
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM product p WHERE p.is_on_sale = 1
+        <if test="keyword != null and keyword != ''">
+            AND p.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND p.cat_id = #{categoryId}
+        </if>
+        <if test="minPrice != null">
+            AND p.price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+            AND p.price &lt;= #{maxPrice}
+        </if>
+    </select>
+
+    <select id="countAdmin" resultType="int">
+        SELECT COUNT(*) FROM product p
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND p.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND p.cat_id = #{categoryId}
+            </if>
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultMap="productResultMap">
+        SELECT p.*, c.name AS category_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        WHERE p.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.dessert.entity.Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (name, photo_url, price, descp, release_date, cat_id, is_on_sale)
+        VALUES (#{name}, #{photoUrl}, #{price}, #{descp}, #{releaseDate}, #{catId}, 1)
+    </insert>
+
+    <update id="update" parameterType="com.dessert.entity.Product">
+        UPDATE product SET
+            name = #{name}, photo_url = #{photoUrl}, price = #{price},
+            descp = #{descp}, release_date = #{releaseDate}, cat_id = #{catId}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <update id="toggleSale">
+        UPDATE product SET is_on_sale = #{isOnSale} WHERE id = #{id}
+    </update>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM product
+    </select>
+
+</mapper>
